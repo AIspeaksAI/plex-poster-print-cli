@@ -1,0 +1,24 @@
+# Ignore everything in this Plex backup root by default.
+/*
+
+# Keep repo control files.
+!.gitignore
+!README.md
+!HOW_TO_USE.md
+
+# Keep CLI app source files only.
+!plex_poster_pdf.py
+!requirements.txt
+!requirements-dev.txt
+!plex_poster_pdf_lib/
+!plex_poster_pdf_lib/**
+!tests/
+!tests/**
+
+# Ignore common Python/runtime artifacts inside allowed folders.
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+*.pdf
