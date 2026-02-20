@@ -16,6 +16,7 @@ class MediaItem:
     content_rating: str
     bundle_hash: str
     guid: str
+    user_thumb_url: str
     section_type: int
 
 

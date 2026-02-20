@@ -50,6 +50,7 @@ def query_items(
             mi.content_rating,
             mi.hash AS bundle_hash,
             mi.guid,
+            mi.user_thumb_url,
             ls.section_type
         FROM metadata_items mi
         JOIN library_sections ls ON mi.library_section_id = ls.id
@@ -72,6 +73,7 @@ def query_items(
                 content_rating=str(row["content_rating"] or ""),
                 bundle_hash=str(row["bundle_hash"] or ""),
                 guid=str(row["guid"] or ""),
+                user_thumb_url=str(row["user_thumb_url"] or ""),
                 section_type=int(row["section_type"]),
             )
         )

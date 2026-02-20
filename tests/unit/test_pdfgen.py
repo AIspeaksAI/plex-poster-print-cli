@@ -17,6 +17,7 @@ def _items(count: int) -> list[MediaItem]:
             content_rating="3",
             bundle_hash="a" * 40,
             guid=f"plex://item/{index}",
+            user_thumb_url="",
             section_type=1,
         )
         for index in range(count)

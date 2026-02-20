@@ -58,6 +58,7 @@ def test_run_uses_grid_for_page_count_and_message(monkeypatch) -> None:
             content_rating="3",
             bundle_hash="a" * 40,
             guid=f"plex://item/{index}",
+            user_thumb_url="",
             section_type=1,
         )
         for index in range(7)

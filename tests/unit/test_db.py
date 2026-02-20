@@ -24,7 +24,8 @@ def _seed_db(path: Path) -> None:
             hash VARCHAR,
             title VARCHAR,
             title_sort VARCHAR,
-            content_rating VARCHAR
+            content_rating VARCHAR,
+            user_thumb_url VARCHAR
         );
         """
     )
@@ -38,16 +39,16 @@ def _seed_db(path: Path) -> None:
     conn.executemany(
         """
         INSERT INTO metadata_items(
-            id, library_section_id, metadata_type, guid, hash, title, title_sort, content_rating
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            id, library_section_id, metadata_type, guid, hash, title, title_sort, content_rating, user_thumb_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         [
-            (10, 1, 1, "plex://movie/a", "a" * 40, "Alpha", "Alpha", "3"),
-            (11, 1, 1, "plex://movie/b", "b" * 40, "beta", "beta", "3"),
-            (12, 1, 3, "plex://movie/season", "c" * 40, "ShouldSkip", "ShouldSkip", "3"),
-            (13, 1, 1, "plex://movie/c", "d" * 40, "Gamma", "Gamma", "4"),
-            (20, 2, 2, "plex://show/a", "e" * 40, "Show One", "Show One", "3"),
-            (21, 2, 4, "plex://show/ep", "f" * 40, "Episode Skip", "Episode Skip", "3"),
+            (10, 1, 1, "plex://movie/a", "a" * 40, "Alpha", "Alpha", "3", "metadata://posters/tv.plex.agents.movie_alpha"),
+            (11, 1, 1, "plex://movie/b", "b" * 40, "beta", "beta", "3", ""),
+            (12, 1, 3, "plex://movie/season", "c" * 40, "ShouldSkip", "ShouldSkip", "3", ""),
+            (13, 1, 1, "plex://movie/c", "d" * 40, "Gamma", "Gamma", "4", ""),
+            (20, 2, 2, "plex://show/a", "e" * 40, "Show One", "Show One", "3", "upload://posters/abc123"),
+            (21, 2, 4, "plex://show/ep", "f" * 40, "Episode Skip", "Episode Skip", "3", ""),
         ],
     )
     conn.commit()
@@ -98,3 +99,5 @@ def test_query_items_filters_and_sorts(seeded_db: Path) -> None:
     assert [item.title for item in items] == ["Alpha", "beta"]
     assert all(item.section_type == 1 for item in items)
     assert all(item.content_rating == "3" for item in items)
+    assert items[0].user_thumb_url.startswith("metadata://posters/")
+    assert items[1].user_thumb_url == ""
