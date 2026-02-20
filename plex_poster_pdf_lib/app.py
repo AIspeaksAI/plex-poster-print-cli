@@ -7,7 +7,7 @@ from typing import List, Optional, TextIO
 
 from .db import connect_read_only, get_library_info, list_libraries, query_items
 from .paths import PathResolutionError, resolve_plex_paths
-from .pdfgen import generate_pdf
+from .pdfgen import generate_pdf, get_grid_layout
 from .posters import resolve_poster_image
 
 
@@ -32,6 +32,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Output PDF file path.",
     )
     parser.add_argument(
+        "--grid",
+        choices=["3x2", "3x3"],
+        default="3x2",
+        help="Poster grid layout mode.",
+    )
+    parser.add_argument(
         "--plex-root",
         default=None,
         help="Optional Plex root path override.",
@@ -53,8 +59,11 @@ def _safe_output_name(value: str) -> str:
     return value.replace(" ", "_")
 
 
-def default_output_path(library: str, rating: str) -> str:
-    return f"output_{_safe_output_name(library)}_{_safe_output_name(rating)}.pdf"
+def default_output_path(library: str, rating: str, grid: str) -> str:
+    return (
+        f"output_{_safe_output_name(library)}_"
+        f"{_safe_output_name(rating)}_{_safe_output_name(grid)}.pdf"
+    )
 
 
 def _print_progress(current: int, total: int, stream: TextIO) -> None:
@@ -137,10 +146,12 @@ def run(
         print("WARN: No items matched filter. PDF was not generated.", file=out)
         return 0
 
-    output_path = args.output or default_output_path(args.library, args.rating)
-    total_pages = math.ceil(len(items) / 6)
+    layout = get_grid_layout(args.grid)
+    output_path = args.output or default_output_path(args.library, args.rating, args.grid)
+    total_pages = math.ceil(len(items) / layout.posters_per_page)
     print(
-        f"\nGenerating PDF: {output_path} ({total_pages} pages, {len(items)} posters)",
+        f"\nGenerating PDF: {output_path} "
+        f"(grid {args.grid}, {total_pages} pages, {len(items)} posters)",
         file=out,
     )
 
@@ -152,6 +163,7 @@ def run(
             items,
             output_path,
             poster_loader=_poster_loader,
+            grid_mode=args.grid,
             progress_callback=lambda current, total: _print_progress(current, total, out),
         )
     except OSError as exc:

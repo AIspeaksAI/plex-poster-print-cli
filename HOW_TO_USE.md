@@ -28,6 +28,13 @@ Run with exact library name and exact rating string:
 python plex_poster_pdf.py --library "Movies" --rating "3"
 ```
 
+Select grid mode explicitly (optional; default is `3x2`):
+
+```bash
+python plex_poster_pdf.py --library "Movies" --rating "3" --grid 3x2
+python plex_poster_pdf.py --library "Movies" --rating "3" --grid 3x3
+```
+
 More examples:
 
 ```bash
@@ -37,6 +44,10 @@ python plex_poster_pdf.py --library "TV Shows" --rating "3"
 python plex_poster_pdf.py --library "TV Shows" --rating "4"
 python plex_poster_pdf.py --library "TV Shows" --rating "5"
 ```
+
+Default filename format when `--output` is not provided:
+
+`output_{library}_{rating}_{grid}.pdf`
 
 ## 4. Choose a custom output filename (optional)
 

@@ -1,6 +1,6 @@
 # Plex Poster PDF Generator
 
-Python CLI that reads a local Plex backup, filters items by exact library name and content rating, and generates a print-ready poster PDF (3 columns x 2 rows per page).
+Python CLI that reads a local Plex backup, filters items by exact library name and content rating, and generates a print-ready poster PDF in either `3x2` or `3x3` grid mode.
 
 ## What It Does
 
@@ -50,6 +50,13 @@ python -m pip install -r requirements-dev.txt
 python plex_poster_pdf.py --library "Movies" --rating "3"
 ```
 
+Choose grid mode:
+
+```bash
+python plex_poster_pdf.py --library "Movies" --rating "3" --grid 3x2
+python plex_poster_pdf.py --library "Movies" --rating "3" --grid 3x3
+```
+
 Optional output path:
 
 ```bash
@@ -61,6 +68,10 @@ Skip auto-open:
 ```bash
 python plex_poster_pdf.py --library "Movies" --rating "4" --no-open
 ```
+
+Default output filename format:
+
+`output_{library}_{rating}_{grid}.pdf`
 
 ## Safety Guard (Dev/Test)
 

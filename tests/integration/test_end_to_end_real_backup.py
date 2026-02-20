@@ -17,6 +17,7 @@ TEST_MATRIX = [
     ("TV Shows", "4"),
     ("TV Shows", "5"),
 ]
+GRID_MODES = ["3x2", "3x3"]
 
 
 def _expected_count(db_path: str, library: str, rating: str) -> int:
@@ -58,26 +59,30 @@ def test_generate_pdf_for_all_required_library_rating_pairs(
         expected = _expected_count(real_backup_paths.db_path, library, rating)
         assert expected > 0, f"Expected non-zero rows for {library}/{rating}"
 
-        output = tmp_path / f"{library.replace(' ', '_')}_{rating}.pdf"
-        code = run(
-            [
-                "--library",
-                library,
-                "--rating",
-                rating,
-                "--output",
-                str(output),
-                "--no-open",
-            ],
-            cwd=os.getcwd(),
-        )
+        for grid in GRID_MODES:
+            output = tmp_path / f"{library.replace(' ', '_')}_{rating}_{grid}.pdf"
+            code = run(
+                [
+                    "--library",
+                    library,
+                    "--rating",
+                    rating,
+                    "--grid",
+                    grid,
+                    "--output",
+                    str(output),
+                    "--no-open",
+                ],
+                cwd=os.getcwd(),
+            )
 
-        assert code == 0, f"Run failed for {library}/{rating}"
-        assert output.exists()
-        assert output.stat().st_size > 0
+            assert code == 0, f"Run failed for {library}/{rating}/{grid}"
+            assert output.exists()
+            assert output.stat().st_size > 0
 
-        reader = PdfReader(str(output))
-        expected_pages = math.ceil(expected / 6)
-        assert len(reader.pages) == expected_pages
-        first_page_text = reader.pages[0].extract_text() or ""
-        assert "Page 1 of" in first_page_text
+            reader = PdfReader(str(output))
+            posters_per_page = 6 if grid == "3x2" else 9
+            expected_pages = math.ceil(expected / posters_per_page)
+            assert len(reader.pages) == expected_pages
+            first_page_text = reader.pages[0].extract_text() or ""
+            assert "Page 1 of" in first_page_text
